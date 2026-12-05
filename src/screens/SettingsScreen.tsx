@@ -13,8 +13,9 @@ import { listWorkouts } from '../db/workouts'
 import { listAllDiary } from '../db/nutrition'
 import { listSteps, listWeights } from '../db/body'
 import { buildCsv, csvFileName } from '../lib/csv'
+import { AiConnectionTester } from '../components/AiConnectionTester'
 
-const APP_VERSION = '1.1.0'
+const APP_VERSION = '1.1.1'
 
 const CUSTOM_SECTIONS = ['hero', 'coach', 'stats', 'week', 'plan', 'quick'] as const
 
@@ -390,6 +391,14 @@ export function SettingsScreen() {
                 >
                   {t.scanner.saveKey}
                 </Button>
+                <AiConnectionTester
+                  apiKey={keyDraft}
+                  model={modelDraft}
+                  onUseModel={(model) => {
+                    setModelDraft(model)
+                    void updateSettings({ ai: { apiKey: keyDraft.trim(), model } })
+                  }}
+                />
               </div>
             </Row>
           </>

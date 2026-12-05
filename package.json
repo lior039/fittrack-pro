@@ -1,6 +1,6 @@
 {
   "name": "fittrack-pro",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "FitTrack Pro — offline Hebrew/English fitness PWA: workouts, nutrition, boxing, progress and an optional AI food scanner",
   "main": "index.js",
   "scripts": {
@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "test:ai": "node scripts/test-gemini.mjs"
   },
   "keywords": [],
   "author": "",

@@ -23,6 +23,8 @@ export interface ScannedFoodItem {
 
 export interface ScanResult {
   provider: string
+  /** Model that actually answered, so the UI can store a working one. */
+  model?: string
   /** True when every value is a model estimate rather than a label reading. */
   estimated: boolean
   items: ScannedFoodItem[]
@@ -46,6 +48,8 @@ export interface ScannedLabel {
   fiber: number | null
   sugar: number | null
   sodium: number | null
+  /** Model that actually answered, so the UI can store a working one. */
+  model?: string
 }
 
 export type ScanErrorCode =
@@ -53,17 +57,57 @@ export type ScanErrorCode =
   | 'no-consent'
   | 'no-key'
   | 'network'
+  | 'timeout'
+  | 'bad-request'
+  | 'auth'
+  | 'forbidden'
+  | 'model-not-found'
   | 'rate-limit'
+  | 'server'
+  | 'blocked'
   | 'invalid-response'
   | 'unsupported-image'
 
+/**
+ * Safe, key-free and image-free facts about a failed call. Enough to diagnose a
+ * provider problem without exposing the API key or the user's photos.
+ */
+export interface ScanDiagnostics {
+  endpoint: string
+  model: string
+  status: number | null
+  durationMs: number
+  requestBytes: number
+  responseBytes: number
+  errorStatus: string | null
+  errorMessage: string | null
+  online: boolean
+  at: string
+}
+
+export interface ScanErrorOptions {
+  status?: number | null
+  model?: string
+  /** Short, sanitized description of the provider failure (no key, no image). */
+  detail?: string
+  diagnostics?: ScanDiagnostics
+}
+
 export class ScanError extends Error {
   code: ScanErrorCode
+  status: number | null
+  model?: string
+  detail?: string
+  diagnostics?: ScanDiagnostics
 
-  constructor(code: ScanErrorCode, message?: string) {
+  constructor(code: ScanErrorCode, message?: string, options: ScanErrorOptions = {}) {
     super(message ?? code)
     this.name = 'ScanError'
     this.code = code
+    this.detail = message
+    this.status = options.status ?? null
+    this.model = options.model
+    this.diagnostics = options.diagnostics
   }
 }
 

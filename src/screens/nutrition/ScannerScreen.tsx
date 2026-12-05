@@ -9,10 +9,12 @@ import {
   prepareImage,
   scanFoodPhoto,
   scanNutritionLabel,
+  type ScanDiagnostics,
   type ScannedFoodItem,
   type ScannedLabel,
   type ScanInput,
 } from '../../lib/ai'
+import { AiConnectionTester, ScanDiagnosticsBlock, scanErrorMessage } from '../../components/AiConnectionTester'
 import { listDiary, saveDiaryEntry, saveFood, ensureFoodLibrary } from '../../db/nutrition'
 import { isDuplicateEntry, per100FromTotal, quickEntry } from '../../lib/nutrition'
 import { createId } from '../../lib/id'
@@ -37,7 +39,11 @@ export function ScannerScreen() {
   const [image, setImage] = useState<ScanInput | null>(null)
   const [items, setItems] = useState<EditableItem[]>([])
   const [label, setLabel] = useState<ScannedLabel | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{
+    message: string
+    detail?: string
+    diagnostics?: ScanDiagnostics
+  } | null>(null)
   const [warnings, setWarnings] = useState<string[]>([])
   const [description, setDescription] = useState('')
   const [mealSummary, setMealSummary] = useState('')
@@ -58,14 +64,16 @@ export function ScannerScreen() {
   const ready =
     provider !== 'manual' && settings.ai.consent && settings.ai.apiKey.trim().length > 0
 
-  const describeError = (code: string): string => {
-    if (code === 'no-key') return t.scanner.errorNoKey
-    if (code === 'no-consent') return t.scanner.errorNoConsent
-    if (code === 'no-provider') return t.scanner.errorNoProvider
-    if (code === 'rate-limit') return t.scanner.errorRateLimit
-    if (code === 'invalid-response') return t.scanner.errorInvalid
-    if (code === 'unsupported-image') return t.scanner.errorImage
-    return t.scanner.errorNetwork
+  const failWith = (cause: unknown, fallback: string) => {
+    if (cause instanceof ScanError) {
+      setError({
+        message: scanErrorMessage(cause.code, t.scanner),
+        detail: cause.detail,
+        diagnostics: cause.diagnostics,
+      })
+      return
+    }
+    setError({ message: fallback })
   }
 
   const onFile = async (file: File | undefined) => {
@@ -80,8 +88,15 @@ export function ScannerScreen() {
       setPhase('ready')
     } catch (cause) {
       setPhase('idle')
-      setError(describeError(cause instanceof ScanError ? cause.code : 'unsupported-image'))
+      failWith(cause, t.scanner.errorImage)
     }
+  }
+
+  /** After a successful scan, keep the model that actually answered. */
+  const rememberModel = (usedModel?: string) => {
+    if (!usedModel || usedModel === settings.ai.model) return
+    void updateSettings({ ai: { model: usedModel } })
+    setModelDraft(usedModel)
   }
 
   const analyze = async () => {
@@ -94,14 +109,16 @@ export function ScannerScreen() {
         setItems(result.items.map((item) => ({ ...item, id: createId('scan') })))
         setWarnings(result.warnings)
         setMealSummary(result.mealSummary ?? '')
+        rememberModel(result.model)
       } else {
         const result = await scanNutritionLabel(image, settings.ai)
         setLabel(result)
+        rememberModel(result.model)
       }
       setPhase('done')
     } catch (cause) {
       setPhase('ready')
-      setError(describeError(cause instanceof ScanError ? cause.code : 'network'))
+      failWith(cause, t.scanner.errorNetwork)
     }
   }
 
@@ -326,7 +343,15 @@ export function ScannerScreen() {
 
       {error ? (
         <div className="card mt-3 border-danger/40 p-3">
-          <p className="text-[11px] font-bold text-danger">{error}</p>
+          <p className="text-[11px] font-bold text-danger">{error.message}</p>
+          {error.detail ? (
+            <p dir="ltr" className="mt-1 break-words rounded-lg bg-elevated p-2 text-[10px] leading-relaxed text-muted">
+              {error.detail}
+            </p>
+          ) : null}
+          {error.diagnostics ? (
+            <ScanDiagnosticsBlock diagnostics={error.diagnostics} t={t.scanner} />
+          ) : null}
           <div className="mt-2 flex gap-2">
             <Button variant="ghost" onClick={() => void analyze()}>
               {t.common.retry}
@@ -525,6 +550,14 @@ export function ScannerScreen() {
               />
               <p className="text-[10px] leading-relaxed text-muted">{t.scanner.apiKeyHint}</p>
               <TextField label={t.scanner.model} value={modelDraft} onChange={setModelDraft} dir="ltr" />
+              <AiConnectionTester
+                apiKey={keyDraft}
+                model={modelDraft}
+                onUseModel={(model) => {
+                  setModelDraft(model)
+                  void updateSettings({ ai: { apiKey: keyDraft.trim(), model } })
+                }}
+              />
               <Button
                 full
                 onClick={() => {

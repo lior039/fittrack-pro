@@ -31,6 +31,25 @@
         root.dir = lang === 'he' ? 'rtl' : 'ltr';
       } catch (e) {}
     </script>
+    <script>
+      // iOS standalone can report env(safe-area-inset-top) as 0, which pushed
+      // content under the status bar. Measure it and publish a usable value.
+      (function () {
+        try {
+          var probe = document.createElement('div');
+          probe.style.cssText =
+            'position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
+          document.documentElement.appendChild(probe);
+          var inset = Math.round(probe.getBoundingClientRect().height) || 0;
+          document.documentElement.removeChild(probe);
+          var standalone =
+            window.navigator.standalone === true ||
+            (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+          if (standalone && inset < 20) inset = 24;
+          document.documentElement.style.setProperty('--app-safe-top', inset + 'px');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

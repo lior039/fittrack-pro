@@ -1,3 +1,4 @@
+import { DEFAULT_GEMINI_MODEL, normalizeModelId } from '../lib/ai/gemini'
 import type { AppSettings, Goals, Profile } from './types'
 
 export const CALORIE_GOAL_MIN = 800
@@ -53,7 +54,7 @@ export function createDefaultSettings(now = new Date()): AppSettings {
     goals: createDefaultGoals(),
     profile: createDefaultProfile(),
     rest: { autoStart: true, sound: true, vibration: true },
-    ai: { provider: 'manual', consent: false, apiKey: '', model: 'gemini-2.0-flash' },
+    ai: { provider: 'manual', consent: false, apiKey: '', model: DEFAULT_GEMINI_MODEL },
     barcodeEnabled: true,
     mealCategories: [...DEFAULT_MEAL_CATEGORIES],
     dashboard: { order: [...DASHBOARD_CARDS], hidden: [] },
@@ -163,10 +164,13 @@ export function normalizeSettings(input: Partial<AppSettings> | undefined): AppS
       provider: aiProvider,
       consent: input.ai?.consent === true,
       apiKey: typeof input.ai?.apiKey === 'string' ? input.ai.apiKey.trim().slice(0, 200) : '',
-      model:
+      // Stored settings may still point at a model Google shut down, so every
+      // load migrates retired ids to a live one instead of failing later.
+      model: normalizeModelId(
         typeof input.ai?.model === 'string' && input.ai.model.trim()
           ? input.ai.model.trim().slice(0, 80)
           : defaults.ai.model,
+      ),
     },
     barcodeEnabled: input.barcodeEnabled !== false,
     mealCategories: mealCategories.length > 0 ? mealCategories : [...DEFAULT_MEAL_CATEGORIES],

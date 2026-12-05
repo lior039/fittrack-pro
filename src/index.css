@@ -16,6 +16,12 @@
   --radius-card: 1.5rem;
 }
 
+:root {
+  /* Set by the inline script in index.html, which falls back to 24px on iOS
+     standalone builds where env(safe-area-inset-top) reports 0. */
+  --app-safe-top: env(safe-area-inset-top, 0px);
+}
+
 :root,
 html.dark {
   color-scheme: dark;
@@ -127,11 +133,15 @@ html.light {
 
 @layer utilities {
   .pb-safe {
-    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 0px);
   }
 
   .pt-safe {
-    padding-top: max(env(safe-area-inset-top), 0px);
+    padding-top: max(env(safe-area-inset-top, 0px), var(--app-safe-top, 0px));
+  }
+
+  .safe-top-scrim {
+    height: var(--app-safe-top, 0px);
   }
 
   .px-safe {

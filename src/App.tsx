@@ -70,6 +70,9 @@ export default function App() {
   return (
     <I18nProvider language={settings.language}>
       <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col">
+        {/* Opaque cover for the translucent iOS status bar so scrolled content
+            never shows behind the clock. */}
+        <div aria-hidden="true" className="safe-top-scrim fixed inset-x-0 top-0 z-30 bg-bg" />
         <OfflineBanner />
         <main className={hideNav ? 'flex-1 pt-safe' : 'flex-1 pb-28 pt-safe'}>
           <div key={key} className="anim-rise">

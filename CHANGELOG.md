@@ -2,6 +2,42 @@
 
 All notable changes to FitTrack Pro. Dates are local project dates.
 
+## [1.1.1] — 2026-12-05 — AI scanner fix, model discovery and iOS safe area
+
+### Fixed — the scanner failed on every photo
+
+- **Root cause:** the stored/default model was `gemini-2.0-flash`, which Google shut down on
+  2026-06-01 (per the official deprecation table). Every request answered `404 NOT_FOUND`, and the
+  client mapped all non-429/non-auth errors to a generic “check your connection” message — so a
+  retired model looked like a network problem. The default is now `gemini-3.8-flash`, and any
+  retired id found in stored settings is migrated on load, so existing data and keys are preserved.
+- API key moved from the `?key=` query string to the `x-goog-api-key` header, so it cannot leak into
+  URLs, history, proxies or copied diagnostics.
+- Requests now abort after 45 s (LIST 20 s) and report a timeout instead of hanging forever.
+- Responses are read once as text, so a non-JSON body (proxy/login page) is reported as an invalid
+  reply rather than a network failure.
+
+### Added
+
+- **Test connection** in AI settings (scanner sheet and Settings): calls ListModels, then a real but
+  tiny multimodal request with a generated 1×1 PNG, and shows the model, latency and the models the
+  key can actually use.
+- **Automatic model discovery:** on `404` the app lists the live catalogue and retries once with a
+  supported model, then stores the model that answered.
+- Specific Hebrew/English messages for HTTP 400, 401, 403, 404, 429, 500/503, network failure,
+  timeout, safety block and unreadable replies, each with the provider message.
+- Collapsible diagnostics (endpoint, model, HTTP status, duration, payload sizes, provider error
+  code/message, online state, time) with copy support — never the key, never the photo.
+- `scripts/test-gemini.mjs`: local check that reads the key from `GEMINI_API_KEY` only.
+- 21 regression tests covering request shape, status mapping, timeouts, retired-model migration,
+  model discovery and diagnostics redaction (129 tests total).
+
+### Fixed — iPhone status bar
+
+- `env(safe-area-inset-top)` can report 0 in iOS standalone builds. A startup probe publishes a
+  usable `--app-safe-top` (24 px fallback), and an opaque scrim covers the translucent status bar so
+  scrolling content never shows behind the clock.
+
 ## [1.1.0] — 2026-12-05 — Premium pass, coach, planner and data scale
 
 ### Added — coaching and planning
