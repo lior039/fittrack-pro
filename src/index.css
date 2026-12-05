@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Heebo Variable", "Heebo", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Arial, sans-serif;
+  --color-bg: var(--app-bg);
+  --color-surface: var(--app-surface);
+  --color-elevated: var(--app-elevated);
+  --color-line: var(--app-line);
+  --color-ink: var(--app-ink);
+  --color-muted: var(--app-muted);
+  --color-accent: var(--app-accent);
+  --color-accent-ink: var(--app-accent-ink);
+  --color-accent-soft: var(--app-accent-soft);
+  --color-danger: var(--app-danger);
+  --radius-card: 1.5rem;
+}
+
+:root,
+html.dark {
+  color-scheme: dark;
+  --app-bg: #07080a;
+  --app-surface: #101216;
+  --app-elevated: #171b20;
+  --app-line: #242a32;
+  --app-ink: #f2f5f1;
+  --app-muted: #96a0aa;
+  --app-accent: #b7ff3c;
+  --app-accent-ink: #080b04;
+  --app-accent-soft: rgba(183, 255, 60, 0.12);
+  --app-danger: #ff5c63;
+  --app-glow: rgba(183, 255, 60, 0.2);
+  --app-shadow: 0 22px 60px -32px rgba(0, 0, 0, 0.95);
+}
+
+html.light {
+  color-scheme: light;
+  --app-bg: #f4f6f2;
+  --app-surface: #ffffff;
+  --app-elevated: #ffffff;
+  --app-line: #e0e5db;
+  --app-ink: #0d1110;
+  --app-muted: #5d6862;
+  --app-accent: #4cae0b;
+  --app-accent-ink: #ffffff;
+  --app-accent-soft: rgba(76, 174, 11, 0.12);
+  --app-danger: #d92d3a;
+  --app-glow: rgba(76, 174, 11, 0.12);
+  --app-shadow: 0 20px 45px -34px rgba(28, 42, 24, 0.55);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    margin: 0;
+    background-color: var(--app-bg);
+    background-image: radial-gradient(
+      130% 55% at 100% 0%,
+      var(--app-glow) 0%,
+      transparent 58%
+    );
+    background-attachment: fixed;
+    color: var(--app-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+
+  #root {
+    min-height: 100dvh;
+  }
+
+  button,
+  a,
+  input,
+  select {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 2px;
+  }
+
+  input[type="number"] {
+    appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
+@layer components {
+  .card {
+    border: 1px solid var(--app-line);
+    border-radius: var(--radius-card);
+    background: linear-gradient(
+      170deg,
+      color-mix(in srgb, var(--app-elevated) 94%, transparent) 0%,
+      var(--app-surface) 100%
+    );
+    box-shadow: var(--app-shadow);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--app-accent) 30%, transparent);
+    background: var(--app-accent-soft);
+    padding: 0.25rem 0.65rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--app-accent);
+  }
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+  }
+
+  .pt-safe {
+    padding-top: max(env(safe-area-inset-top), 0px);
+  }
+
+  .px-safe {
+    padding-left: max(env(safe-area-inset-left), 0px);
+    padding-right: max(env(safe-area-inset-right), 0px);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes fittrack-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fittrack-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fittrack-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.anim-rise {
+  animation: fittrack-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-fade {
+  animation: fittrack-fade 0.35s ease both;
+}
+
+.anim-pulse-soft {
+  animation: fittrack-pulse 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise,
+  .anim-fade,
+  .anim-pulse-soft {
+    animation: none;
+  }
+
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

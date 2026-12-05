@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="he" dir="rtl" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"
+    />
+    <meta name="theme-color" content="#07080a" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="FitTrack Pro" />
+    <meta
+      name="description"
+      content="FitTrack Pro — מעקב אימונים, תזונה והתקדמות. אפליקציית כושר אישית שעובדת גם בלי אינטרנט."
+    />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%icons/favicon.svg" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
+    <title>FitTrack Pro</title>
+    <script>
+      // Restore language + theme before first paint so there is no flash.
+      try {
+        var prefs = JSON.parse(localStorage.getItem('fittrack.preferences') || '{}');
+        var theme = prefs.theme === 'light' ? 'light' : 'dark';
+        var lang = prefs.language === 'en' ? 'en' : 'he';
+        var root = document.documentElement;
+        root.classList.remove('dark', 'light');
+        root.classList.add(theme);
+        root.lang = lang;
+        root.dir = lang === 'he' ? 'rtl' : 'ltr';
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
