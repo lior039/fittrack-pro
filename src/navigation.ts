@@ -14,7 +14,7 @@ export interface AppLocation {
 
 const VALID_SUB: Record<Route, string[]> = {
   home: [],
-  workouts: ['active', 'library', 'plans', 'history', 'boxing', 'planner'],
+  workouts: ['active', 'library', 'plans', 'history', 'boxing', 'planner', 'fight'],
   nutrition: ['add', 'scan', 'recipes'],
   progress: ['weight', 'steps', 'activity', 'records', 'recovery'],
   settings: [],

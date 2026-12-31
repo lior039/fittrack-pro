@@ -21,6 +21,9 @@ export const STORE_NAMES = [
   'recovery',
   'planner',
   'photos',
+  // v3: Fight Academy (additive).
+  'fightSessions',
+  'fightState',
 ] as const
 
 export type StoreName = (typeof STORE_NAMES)[number]

@@ -213,3 +213,43 @@ html.light {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Fight Academy module: warm near-black canvas, red active controls, restrained gold progress.
+   Scoped so the rest of the app keeps its own theme. */
+.fa-theme {
+  --app-bg: #0e0b0a;
+  --app-surface: #16120f;
+  --app-elevated: #1f1916;
+  --app-line: #322822;
+  --app-ink: #f5efe9;
+  --app-muted: #b3a69c;
+  --app-accent: #e5484d;
+  --app-accent-ink: #ffffff;
+  --app-accent-soft: rgba(229, 72, 77, 0.14);
+  --app-glow: rgba(229, 72, 77, 0.18);
+  --fa-gold: #d6ad57;
+  background-color: var(--app-bg);
+  color: var(--app-ink);
+}
+
+html.light .fa-theme {
+  --app-bg: #f7f2ee;
+  --app-surface: #ffffff;
+  --app-elevated: #ffffff;
+  --app-line: #e6dcd4;
+  --app-ink: #1b1411;
+  --app-muted: #6b5d54;
+  --app-accent: #c8252c;
+  --app-accent-ink: #ffffff;
+  --app-accent-soft: rgba(200, 37, 44, 0.1);
+  --fa-gold: #9a7420;
+}
+
+.fa-gold {
+  color: var(--fa-gold);
+}
+
+.fa-tap {
+  min-height: 48px;
+  min-width: 48px;
+}

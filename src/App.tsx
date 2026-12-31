@@ -19,6 +19,7 @@ import { AddFoodScreen } from './screens/nutrition/AddFoodScreen'
 import { ScannerScreen } from './screens/nutrition/ScannerScreen'
 import { RecipesScreen } from './screens/nutrition/RecipesScreen'
 import { readLocation } from './navigation'
+import { FightAcademy } from './fight/ui/FightAcademy'
 
 interface View {
   Screen: ComponentType
@@ -34,6 +35,7 @@ function resolve(location: ReturnType<typeof readLocation>): View {
     if (sub === 'history') return { Screen: HistoryScreen, hideNav: false }
     if (sub === 'boxing') return { Screen: BoxingScreen, hideNav: false }
     if (sub === 'planner') return { Screen: PlannerScreen, hideNav: false }
+    if (sub === 'fight') return { Screen: FightAcademy, hideNav: location.segments[1] === 'session' }
     return { Screen: WorkoutsScreen, hideNav: false }
   }
   if (location.tab === 'nutrition') {

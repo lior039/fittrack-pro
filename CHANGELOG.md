@@ -2,6 +2,33 @@
 
 All notable changes to FitTrack Pro. Dates are local project dates.
 
+## [1.2.0] — 2026-12-31 — Fight Academy
+
+### Added
+
+- **Fight Academy** under Workouts (`#/workouts/fight`), Hebrew RTL: solo boxing and Muay Thai at
+  home. 48 techniques, 150 drills, a 12-week plan (36 sessions), sessions of 15/20/30/45/60 min
+  plus a 5-minute defense drill and 15-minute recovery.
+- Central safety rules applied at selection and at playback: low and high kicks always blocked,
+  middle kick only after four explicit confirmations, knee and check as slow shadow only, no
+  partner contact; unknown ids are treated as unavailable.
+- Session player on a monotonic clock: generated bells, Hebrew voice when the device has one,
+  large captions, pause/resume countdown, skip, repeat, rest +30, end early, pain/dizziness stop.
+  Reload restores an interrupted run without awarding time; saves are idempotent; one active run.
+- Rotatable 3D technique viewer (three.js, lazy chunk, precached): 19 key-pose clips, 7 views,
+  0.25–1× speed, key-pose stepping, orthodox/southpaw, bag and virtual opponent.
+- Combo builder with live validation, three challenges (rhythm reports measured tap offset only),
+  progress with history, delete and JSON export, recommendations from logged data only.
+- Offline pack screen: verifies the precache against the build manifest and only says
+  "ready offline" after a recorded cold start without network.
+- Entry cards on the dashboard and the workouts screen.
+
+### Changed
+
+- IndexedDB version 2 → 3: adds stores `fightSessions` and `fightState`. Nothing renamed or
+  deleted; existing data and backups stay compatible (backup covers the new stores).
+- Dependency: `three@0.188.0`, `@types/three@0.188.0` (exact).
+
 ## [1.1.1] — 2026-12-05 — AI scanner fix, model discovery and iOS safe area
 
 ### Fixed — the scanner failed on every photo

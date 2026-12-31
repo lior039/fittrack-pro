@@ -2,8 +2,11 @@ import { normalizeSettings } from './defaults'
 import type { AppSettings, StoreName } from './types'
 
 export const DB_NAME = 'fittrack-pro'
-/** v2 adds workout sessions, routines, recipes, measurements, recovery, planner and photos. */
-export const DB_VERSION = 2
+/**
+ * v2 adds workout sessions, routines, recipes, measurements, recovery, planner and photos.
+ * v3 adds Fight Academy history and state. Both upgrades only add stores.
+ */
+export const DB_VERSION = 3
 
 interface StoreDefinition {
   name: StoreName
@@ -47,6 +50,8 @@ export const STORE_DEFINITIONS: StoreDefinition[] = [
   { name: 'recovery', keyPath: 'id', indexes: [{ name: 'date', keyPath: 'date' }] },
   { name: 'planner', keyPath: 'id', indexes: [{ name: 'date', keyPath: 'date' }] },
   { name: 'photos', keyPath: 'id', indexes: [{ name: 'date', keyPath: 'date' }] },
+  { name: 'fightSessions', keyPath: 'id', indexes: [{ name: 'date', keyPath: 'date' }] },
+  { name: 'fightState', keyPath: 'id' },
 ]
 
 let cache: { name: string; promise: Promise<IDBDatabase> } | null = null
@@ -82,11 +87,17 @@ export function openDb(name = DB_NAME): Promise<IDBDatabase> {
 
     request.onsuccess = () => {
       const db = request.result
-      db.onversionchange = () => db.close()
+      // Another tab is upgrading: close so it is not blocked; the next call reopens.
+      db.onversionchange = () => {
+        db.close()
+        if (cache?.promise === promise) cache = null
+      }
       resolve(db)
     }
     request.onerror = () => reject(request.error ?? new Error('Failed to open database'))
-    request.onblocked = () => reject(new Error('Database upgrade blocked by another tab'))
+    // An older tab still holds the database. The request stays pending and succeeds
+    // once that tab closes its connection, so this is not an error.
+    request.onblocked = () => console.warn('Database upgrade waiting for another tab to close')
   })
 
   cache = { name, promise }

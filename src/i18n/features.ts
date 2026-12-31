@@ -1,5 +1,10 @@
 /** Strings added in 1.1. Kept in one place so both languages stay in sync. */
 export const featureHe = {
+  fight: {
+    title: 'Fight Academy',
+    subtitle: 'אגרוף ומואי תאי לבד בבית — שיעור מודרך, סבבים ותלת־ממד',
+    today: 'היום באקדמיה',
+  },
   coach: {
     title: 'מאמן חכם',
     subtitle: 'המלצות מחושבות מהנתונים שלך בלבד',
@@ -119,6 +124,11 @@ export const featureHe = {
 }
 
 export const featureEn: typeof featureHe = {
+  fight: {
+    title: 'Fight Academy',
+    subtitle: 'Solo boxing and Muay Thai at home — guided lessons, rounds and 3D (Hebrew)',
+    today: 'Today at the academy',
+  },
   coach: {
     title: 'Smart coach',
     subtitle: 'Suggestions computed only from your own data',

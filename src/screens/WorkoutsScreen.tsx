@@ -88,6 +88,20 @@ export function WorkoutsScreen() {
 
       <button
         type="button"
+        onClick={() => navigate('workouts/fight')}
+        className="card mt-2.5 flex w-full items-center gap-3 border-accent/40 p-3.5 text-start"
+      >
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-accent-ink">
+          <TimerIcon className="size-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold">{t.features.fight.title}</span>
+          <span className="block text-xs text-muted">{t.features.fight.subtitle}</span>
+        </span>
+      </button>
+
+      <button
+        type="button"
         onClick={() => navigate('workouts/planner')}
         className="card mt-2.5 flex w-full items-center gap-3 p-3.5 text-start"
       >

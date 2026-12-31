@@ -201,6 +201,21 @@ export function DashboardScreen() {
       </button>
     ) : null,
     quick: (
+      <>
+      <button
+        type="button"
+        onClick={() => navigate('workouts/fight')}
+        className="card mt-2.5 flex w-full items-center gap-3 border-accent/40 p-4 text-start"
+      >
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-accent-ink">
+          <TimerIcon className="size-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[10px] font-bold uppercase tracking-wide text-accent">{t.features.fight.today}</span>
+          <span className="block text-xs font-bold">{t.features.fight.subtitle}</span>
+        </span>
+        <ArrowIcon className="size-4 shrink-0 text-accent rtl:rotate-180" />
+      </button>
       <section className="mt-5">
         <h2 className="px-1 text-sm font-bold">{t.dashboard.quickActions}</h2>
         <div className="mt-3 grid grid-cols-2 gap-2.5">
@@ -235,6 +250,7 @@ export function DashboardScreen() {
           })}
         </div>
       </section>
+      </>
     ),
   }
 
